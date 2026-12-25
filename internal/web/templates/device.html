@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Detail.Device.Name}} — rtl2hass</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <a href="/">rtl2hass</a>
+    <span class="sub">bridge <code>{{.BridgeID}}</code></span>
+  </div>
+  <div class="status {{if .MQTTConnected}}ok{{else}}down{{end}}">
+    {{if .MQTTConnected}}MQTT connected{{else}}MQTT disconnected{{end}}
+  </div>
+</header>
+<main>
+  <p><a href="/">← All devices</a></p>
+
+  <section class="card">
+    <div class="section-head">
+      <h2>{{.Detail.Device.Name}} <span class="badge {{if .Detail.Device.Enabled}}on{{else}}off{{end}}">{{if .Detail.Device.Enabled}}enabled{{else}}disabled{{end}}</span></h2>
+      <form method="post" action="/devices/{{.Detail.Device.ID}}/toggle">
+        <input type="hidden" name="enabled" value="{{if .Detail.Device.Enabled}}0{{else}}1{{end}}">
+        <button class="{{if .Detail.Device.Enabled}}danger{{else}}primary{{end}}" type="submit">{{if .Detail.Device.Enabled}}Disable / remove from Home Assistant{{else}}Enable / publish to Home Assistant{{end}}</button>
+      </form>
+    </div>
+
+    <dl class="info">
+      <dt>HA object ID</dt><dd class="mono">{{.Detail.Device.HAObjectID}}</dd>
+      <dt>Logical ID</dt><dd class="mono">{{.Detail.Device.LogicalID}}</dd>
+      <dt>State topic</dt><dd class="mono">{{.Detail.StateTopic}}</dd>
+      <dt>Availability topic</dt><dd class="mono">{{.Detail.AvailabilityTopic}}</dd>
+      <dt>Created</dt><dd>{{fmtTime .Detail.Device.CreatedAt}}</dd>
+    </dl>
+
+    <details class="edit">
+      <summary>Edit device metadata</summary>
+      <form method="post" action="/devices/{{.Detail.Device.ID}}/update" class="edit-form">
+        <label>Name <input type="text" name="name" value="{{.Detail.Device.Name}}"></label>
+        <label>Manufacturer <input type="text" name="manufacturer" value="{{.Detail.Device.Manufacturer}}"></label>
+        <label>Model <input type="text" name="model" value="{{.Detail.Device.Model}}"></label>
+        <label>Area <input type="text" name="area" value="{{.Detail.Device.Area}}" placeholder="optional"></label>
+        <button class="primary" type="submit">Save metadata</button>
+      </form>
+    </details>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Sources</h2>
+      <span class="muted">{{len .Detail.Sources}} source{{if ne (len .Detail.Sources) 1}}s{{end}}</span>
+    </div>
+    {{if .Detail.Sources}}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Source</th>
+            <th>Receiver</th>
+            <th>Seen</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+        {{range .Detail.Sources}}
+          <tr>
+            <td>
+              {{if .Source.Active}}<span class="badge on">active</span>{{else}}<span class="badge off">retired</span>{{end}}
+            </td>
+            <td>
+              <strong>{{.Label}}</strong>
+              <div class="mono muted small">{{.Source.SourceKey}}</div>
+              {{if .HasPayload}}
+              <details class="payload">
+                <summary>latest payload</summary>
+                <pre>{{.PrettyPayload}}</pre>
+              </details>
+              {{end}}
+            </td>
+            <td>{{.Receiver}}</td>
+            <td>
+              {{fmtTime .LastSeen}}
+              <div class="muted small">{{ago .LastSeen $.Now}} · {{.Messages}} msg</div>
+              <div class="muted small">first seen {{fmtTime .FirstSeen}}</div>
+            </td>
+            <td class="actions">
+              {{if not .Source.Active}}
+              <form method="post" action="/devices/{{$.Detail.Device.ID}}/sources/{{.Source.SourceKey}}/activate">
+                <button type="submit">Make active</button>
+              </form>
+              {{end}}
+            </td>
+          </tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+    {{else}}
+      <div class="empty">This device has no sources assigned.</div>
+    {{end}}
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <h2>Adopt a new source</h2>
+    </div>
+    <p class="muted">
+      Use this when a physical sensor starts reporting under a new ID, such as an Acurite-986 after a battery change.
+      The logical device, HA object ID, unique IDs and state topic stay the same, so Home Assistant entities are preserved.
+    </p>
+    {{if .Detail.Unassigned}}
+    <form method="post" action="/devices/{{.Detail.Device.ID}}/migrate" class="migrate-form">
+      <label>
+        Discovered source
+        <select name="source_key" required>
+          {{range .Detail.Unassigned}}
+          <option value="{{.Source.SourceKey}}">{{.Label}} — {{.Receiver}} ({{ago .LastSeen $.Now}})</option>
+          {{end}}
+        </select>
+      </label>
+      <label class="check">
+        <input type="checkbox" name="retire" value="1" checked>
+        Retire existing active source(s)
+      </label>
+      <button class="primary" type="submit">Adopt source</button>
+    </form>
+    <p class="muted small">Candidates with the same model and channel are listed first. No automatic adoption is performed.</p>
+    {{else}}
+    <div class="empty">No unassigned sources are available. Wait for the replacement sensor to report an event, then return here.</div>
+    {{end}}
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Home Assistant entities</h2>
+      <span class="muted">{{len .Detail.Entities}} mapped field{{if ne (len .Detail.Entities) 1}}s{{end}}</span>
+    </div>
+    {{if .Detail.Entities}}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Component</th>
+            <th>Name</th>
+            <th>Object suffix</th>
+            <th>Discovery topic</th>
+          </tr>
+        </thead>
+        <tbody>
+        {{range .Detail.Entities}}
+          <tr>
+            <td class="mono">{{.Field}}</td>
+            <td>{{.DeviceType}}</td>
+            <td>{{.Name}}</td>
+            <td class="mono">{{.ObjectSuffix}}</td>
+            <td class="mono small">{{.Topic}}</td>
+          </tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+    {{else}}
+      <div class="empty">No mapped entities yet. Enable the device once a payload has been received, or check the payload below for unmapped fields.</div>
+    {{end}}
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h2>Latest state</h2></div>
+    {{if .Detail.LatestPayload}}
+      <p class="muted">Published as a single JSON object to <code>{{.Detail.StateTopic}}</code>.</p>
+      <pre>{{.Detail.PrettyPayload}}</pre>
+    {{else}}
+      <div class="empty">No active payload has been recorded yet.</div>
+    {{end}}
+  </section>
+</main>
+</body>
+</html>

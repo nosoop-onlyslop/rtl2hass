@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} — rtl2hass</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <a href="/">rtl2hass</a>
+    <span class="sub">bridge <code>{{.BridgeID}}</code></span>
+  </div>
+  <div class="status {{if .MQTTConnected}}ok{{else}}down{{end}}">
+    {{if .MQTTConnected}}MQTT connected{{else}}MQTT disconnected{{end}}
+  </div>
+</header>
+<main>
+  <section>
+    <div class="section-head">
+      <h2>Devices</h2>
+      <span class="muted">{{len .Devices}} logical device{{if ne (len .Devices) 1}}s{{end}}</span>
+    </div>
+    {{if .Devices}}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Device</th>
+            <th>Model</th>
+            <th>Active source</th>
+            <th>Fields</th>
+            <th>Last seen</th>
+            <th>State</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+        {{range .Devices}}
+          <tr>
+            <td>
+              <a href="/devices/{{.Device.ID}}"><strong>{{.Device.Name}}</strong></a>
+              <div class="mono muted small">{{.Device.HAObjectID}}</div>
+            </td>
+            <td>
+              {{.Device.Model}}
+              <div class="muted small">{{.Device.Manufacturer}}</div>
+            </td>
+            <td>
+              {{if .ActiveSource}}
+                {{.ActiveSource.Label}}
+                <div class="muted small">{{.ActiveSource.Receiver}}</div>
+              {{else}}
+                <span class="muted">no active source</span>
+              {{end}}
+              {{if gt (len .Sources) 1}}<div class="muted small">{{len .Sources}} sources in history</div>{{end}}
+            </td>
+            <td>
+              {{len .MappedFields}} mapped{{if .UnknownFields}}, {{len .UnknownFields}} unmapped{{end}}
+            </td>
+            <td>
+              {{fmtTime .LastSeen}}
+              <div class="muted small">{{ago .LastSeen $.Now}}</div>
+            </td>
+            <td>
+              <span class="badge {{if .Device.Enabled}}on{{else}}off{{end}}">{{if .Device.Enabled}}enabled{{else}}disabled{{end}}</span>
+            </td>
+            <td class="actions">
+              <form method="post" action="/devices/{{.Device.ID}}/toggle">
+                <input type="hidden" name="enabled" value="{{if .Device.Enabled}}0{{else}}1{{end}}">
+                <input type="hidden" name="next" value="/">
+                <button class="{{if .Device.Enabled}}danger{{else}}primary{{end}}" type="submit">{{if .Device.Enabled}}Disable{{else}}Enable{{end}}</button>
+              </form>
+              <a class="button" href="/devices/{{.Device.ID}}">Manage</a>
+            </td>
+          </tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+    {{else}}
+      <div class="empty">No logical devices yet. Expose a discovered source below to create one.</div>
+    {{end}}
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Discovered sources</h2>
+      <span class="muted">{{len .Discovered}} waiting to be exposed</span>
+    </div>
+    {{if .Discovered}}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Source</th>
+            <th>Receiver</th>
+            <th>Fields</th>
+            <th>Last seen</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+        {{range .Discovered}}
+          <tr>
+            <td>
+              <strong>{{.Label}}</strong>
+              <div class="mono muted small">{{.Source.SourceKey}}</div>
+            </td>
+            <td>{{.Receiver}}</td>
+            <td>
+              {{range .MappedFields}}<span class="badge mapped">{{.}}</span>{{end}}
+              {{range .UnknownFields}}<span class="badge unknown">{{.}}</span>{{end}}
+              {{if .HasPayload}}
+              <details class="payload">
+                <summary>latest payload</summary>
+                <pre>{{.PrettyPayload}}</pre>
+              </details>
+              {{end}}
+            </td>
+            <td>
+              {{fmtTime .LastSeen}}
+              <div class="muted small">{{ago .LastSeen $.Now}} · {{.Messages}} msg</div>
+            </td>
+            <td class="actions">
+              <form method="post" action="/sources/{{.Source.SourceKey}}/expose">
+                <button class="primary" type="submit">Expose</button>
+              </form>
+              {{if $.Devices}}
+              <form method="post" action="/sources/{{.Source.SourceKey}}/assign" class="inline-form">
+                <select name="device_id" aria-label="Adopt into existing device">
+                  {{range $.Devices}}
+                  <option value="{{.Device.ID}}">{{.Device.Name}}</option>
+                  {{end}}
+                </select>
+                <input type="hidden" name="retire" value="1">
+                <button type="submit" title="Attach this source to the selected device, retiring its current active source">Adopt</button>
+              </form>
+              {{end}}
+            </td>
+          </tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+    {{else}}
+      <div class="empty">No unassigned sources. Make sure rtl_433 is publishing events to the subscriber topic.</div>
+    {{end}}
+  </section>
+</main>
+</body>
+</html>
