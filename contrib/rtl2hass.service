@@ -1,0 +1,18 @@
+[Unit]
+Description=rtl_433 to Home Assistant MQTT bridge
+Documentation=https://github.com/nosoop-onlyslop/rtl2hass
+After=network-online.target mosquitto.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rtl2hass
+Group=rtl2hass
+StateDirectory=rtl2hass
+EnvironmentFile=-/etc/rtl2hass/rtl2hass.env
+ExecStart=/usr/local/bin/rtl2hass -config /etc/rtl2hass/config.toml
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

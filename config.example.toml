@@ -1,0 +1,38 @@
+# rtl2hass example configuration.
+# Copy to /etc/rtl2hass/config.toml and edit.
+# MQTT credentials may instead be supplied through RTL2HASS_MQTT_USERNAME and
+# RTL2HASS_MQTT_PASSWORD environment variables.
+
+[bridge]
+id = "home"
+republish_interval_seconds = 600
+# expire_after_seconds = 900
+# force_update = false
+retain_state = true
+
+[mqtt]
+host = "localhost"
+port = 1883
+client_id = "rtl2hass-local"
+username = "rtl2hass"
+password = "change-me"
+tls = false
+# tls_insecure = false
+# ca_cert = "/etc/ssl/certs/ca-certificates.crt"
+# cert = "/etc/rtl2hass/client.crt"
+# key = "/etc/rtl2hass/client.key"
+rtl433_topic = "rtl_433/+/events"
+qos = 1
+
+[ha]
+discovery_prefix = "homeassistant"
+state_prefix = "rtl2hass"
+availability = true
+
+[storage]
+path = "/var/lib/rtl2hass/rtl2hass.db"
+
+[web]
+# Use 0.0.0.0:8080 to reach the UI from another machine on the LAN.
+# There is no authentication; keep this on a trusted network.
+listen = "127.0.0.1:8080"

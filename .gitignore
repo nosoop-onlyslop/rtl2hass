@@ -1,0 +1,6 @@
+/rtl2hass
+/rtl2hass.exe
+*.db
+*.db-shm
+*.db-wal
+/dist/
