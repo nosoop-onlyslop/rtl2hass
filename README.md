@@ -125,7 +125,7 @@ Sources are the concrete identities reported by rtl_433. A logical device can ha
 To migrate a device whose ID changed:
 
 1. Wait for the replacement sensor to show up under **Discovered sources**.
-2. Open the existing logical device and choose the new source under **Adopt a new source** (or use **Adopt** on the dashboard row).
+2. Open the existing logical device and choose the new source under **Adopt a new source**.
 3. The existing active source is retired by default; the new source becomes active.
 
 Because the logical id, HA object id, unique ids, discovery topics, and state topic are unchanged, Home Assistant does not create a new device or new entities. Retired sources continue to be recorded but do not publish state. Candidates with the same model and channel are listed first. No automatic adoption is performed.

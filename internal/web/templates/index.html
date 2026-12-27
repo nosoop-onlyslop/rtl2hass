@@ -67,11 +67,6 @@
               <span class="badge {{if .Device.Enabled}}on{{else}}off{{end}}">{{if .Device.Enabled}}enabled{{else}}disabled{{end}}</span>
             </td>
             <td class="actions">
-              <form method="post" action="/devices/{{.Device.ID}}/toggle">
-                <input type="hidden" name="enabled" value="{{if .Device.Enabled}}0{{else}}1{{end}}">
-                <input type="hidden" name="next" value="/">
-                <button class="{{if .Device.Enabled}}danger{{else}}primary{{end}}" type="submit">{{if .Device.Enabled}}Disable{{else}}Enable{{end}}</button>
-              </form>
               <a class="button" href="/devices/{{.Device.ID}}">Manage</a>
             </td>
           </tr>
@@ -127,17 +122,6 @@
               <form method="post" action="/sources/{{.Source.SourceKey}}/expose">
                 <button class="primary" type="submit">Expose</button>
               </form>
-              {{if $.Devices}}
-              <form method="post" action="/sources/{{.Source.SourceKey}}/assign" class="inline-form">
-                <select name="device_id" aria-label="Adopt into existing device">
-                  {{range $.Devices}}
-                  <option value="{{.Device.ID}}">{{.Device.Name}}</option>
-                  {{end}}
-                </select>
-                <input type="hidden" name="retire" value="1">
-                <button type="submit" title="Attach this source to the selected device, retiring its current active source">Adopt</button>
-              </form>
-              {{end}}
             </td>
           </tr>
         {{end}}
