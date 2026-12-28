@@ -86,6 +86,9 @@ func TestDashboardExposeAndDevicePages(t *testing.T) {
 	if strings.Contains(body, "/toggle") || strings.Contains(body, "/assign") || strings.Contains(body, ">Adopt<") || strings.Contains(body, ">Disable<") {
 		t.Fatal("dashboard should not contain disable or adopt operations")
 	}
+	if strings.Contains(body, ">Fields<") {
+		t.Fatal("dashboard should not contain Fields columns")
+	}
 
 	discovered, _ := a.ListDiscoveredSources()
 	key := discovered[0].Source.SourceKey

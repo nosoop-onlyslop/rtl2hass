@@ -30,7 +30,6 @@
             <th>Device</th>
             <th>Model</th>
             <th>Active source</th>
-            <th>Fields</th>
             <th>Last seen</th>
             <th>State</th>
             <th></th>
@@ -55,9 +54,6 @@
                 <span class="muted">no active source</span>
               {{end}}
               {{if gt (len .Sources) 1}}<div class="muted small">{{len .Sources}} sources in history</div>{{end}}
-            </td>
-            <td>
-              {{len .MappedFields}} mapped{{if .UnknownFields}}, {{len .UnknownFields}} unmapped{{end}}
             </td>
             <td>
               {{fmtTime .LastSeen}}
@@ -91,7 +87,6 @@
           <tr>
             <th>Source</th>
             <th>Receiver</th>
-            <th>Fields</th>
             <th>Last seen</th>
             <th></th>
           </tr>
@@ -104,16 +99,6 @@
               <div class="mono muted small">{{.Source.SourceKey}}</div>
             </td>
             <td>{{.Receiver}}</td>
-            <td>
-              {{range .MappedFields}}<span class="badge mapped">{{.}}</span>{{end}}
-              {{range .UnknownFields}}<span class="badge unknown">{{.}}</span>{{end}}
-              {{if .HasPayload}}
-              <details class="payload">
-                <summary>latest payload</summary>
-                <pre>{{.PrettyPayload}}</pre>
-              </details>
-              {{end}}
-            </td>
             <td>
               {{fmtTime .LastSeen}}
               <div class="muted small">{{ago .LastSeen $.Now}} · {{.Messages}} msg</div>
