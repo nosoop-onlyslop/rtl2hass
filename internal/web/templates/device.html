@@ -24,7 +24,7 @@
       <h2>{{.Detail.Device.Name}} <span class="badge {{if .Detail.Device.Enabled}}on{{else}}off{{end}}">{{if .Detail.Device.Enabled}}enabled{{else}}disabled{{end}}</span></h2>
       <form method="post" action="/devices/{{.Detail.Device.ID}}/toggle">
         <input type="hidden" name="enabled" value="{{if .Detail.Device.Enabled}}0{{else}}1{{end}}">
-        <button class="{{if .Detail.Device.Enabled}}danger{{else}}primary{{end}}" type="submit">{{if .Detail.Device.Enabled}}Disable / remove from Home Assistant{{else}}Enable / publish to Home Assistant{{end}}</button>
+        <button class="{{if .Detail.Device.Enabled}}danger{{else}}primary{{end}}" type="submit">{{if .Detail.Device.Enabled}}Disable{{else}}Enable{{end}}</button>
       </form>
     </div>
 
@@ -108,10 +108,6 @@
     <div class="section-head">
       <h2>Adopt a new source</h2>
     </div>
-    <p class="muted">
-      Use this when a physical sensor starts reporting under a new ID, such as an Acurite-986 after a battery change.
-      The logical device, HA object ID, unique IDs and state topic stay the same, so Home Assistant entities are preserved.
-    </p>
     {{if .Detail.Unassigned}}
     <form method="post" action="/devices/{{.Detail.Device.ID}}/migrate" class="migrate-form">
       <label>
@@ -128,7 +124,6 @@
       </label>
       <button class="primary" type="submit">Adopt source</button>
     </form>
-    <p class="muted small">Candidates with the same model and channel are listed first. No automatic adoption is performed.</p>
     {{else}}
     <div class="empty">No unassigned sources are available. Wait for the replacement sensor to report an event, then return here.</div>
     {{end}}
@@ -172,7 +167,6 @@
   <section class="card">
     <div class="section-head"><h2>Latest state</h2></div>
     {{if .Detail.LatestPayload}}
-      <p class="muted">Published as a single JSON object to <code>{{.Detail.StateTopic}}</code>.</p>
       <pre>{{.Detail.PrettyPayload}}</pre>
     {{else}}
       <div class="empty">No active payload has been recorded yet.</div>

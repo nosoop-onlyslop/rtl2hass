@@ -12,9 +12,7 @@
     <a href="/">rtl2hass</a>
     <span class="sub">bridge <code>{{.BridgeID}}</code></span>
   </div>
-  <div class="status {{if .MQTTConnected}}ok{{else}}down{{end}}">
-    {{if .MQTTConnected}}MQTT connected{{else}}MQTT disconnected{{end}}
-  </div>
+  {{if not .MQTTConnected}}<div class="status down">MQTT disconnected</div>{{end}}
 </header>
 <main>
   <section>
@@ -114,7 +112,7 @@
       </table>
     </div>
     {{else}}
-      <div class="empty">No unassigned sources. Make sure rtl_433 is publishing events to the subscriber topic.</div>
+      <div class="empty">No unassigned sources.</div>
     {{end}}
   </section>
 </main>
