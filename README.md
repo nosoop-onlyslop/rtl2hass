@@ -8,6 +8,10 @@
 >
 > I've been wanting to onboard more devices but found the existing script to be tedious, and
 > since they filter solely by IDs, could lead to unexpected additions of other devices.
+>
+> Obligatory screenshot:
+>
+> <img width="464" height="639" alt="image" src="https://github.com/user-attachments/assets/b6e31016-a5f6-4e13-b9e5-5ff69819d7cc" />
 
 # rtl2hass
 
