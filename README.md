@@ -1,3 +1,14 @@
+> [!NOTE]
+>
+> Human foreword:
+>
+> This is intended as a successor for the example `rtl_433_mqtt_hass.py` script provided by
+> `rtl_433`.  The primary differentiator is that this service holds state of which devices
+> should be exposed to Home Assistant over MQTT, configured using a web interface.
+>
+> I've been wanting to onboard more devices but found the existing script to be tedious, and
+> since they filter solely by IDs, could lead to unexpected additions of other devices.
+
 # rtl2hass
 
 A small daemon that subscribes to [rtl_433](https://github.com/merbanan/rtl_433) MQTT events, maintains a registry of devices it has seen, and republishes selected devices for Home Assistant MQTT discovery.
